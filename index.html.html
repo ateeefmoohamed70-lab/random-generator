@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Random Data Generator</title>
+<style>
+:root{font-family:Tahoma,Arial,sans-serif;color:#182230;background:#f4f6fa}
+*{box-sizing:border-box}body{margin:0;padding:28px 14px}
+main{max-width:850px;margin:auto;background:white;border:1px solid #e3e8ef;border-radius:18px;padding:24px;box-shadow:0 8px 28px #172b4d0d}
+h1{margin:0 0 8px;font-size:27px}p{color:#667085;line-height:1.7}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:22px 0}
+label{display:block;font-weight:700;margin-bottom:7px}
+select,input{width:100%;padding:12px;border:1px solid #cfd7e3;border-radius:10px;font:inherit;background:white}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;background:#175cd3;color:white}
+button.secondary{background:#eef4ff;color:#1849a9}
+#status{min-height:24px;color:#157347;margin-top:10px}
+textarea{width:100%;min-height:260px;margin-top:12px;padding:14px;border:1px solid #cfd7e3;border-radius:10px;font:14px/1.7 ui-monospace,monospace;direction:ltr;text-align:left;resize:vertical}
+.note{font-size:13px;background:#fff8e7;border:1px solid #f5dfaa;padding:12px;border-radius:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>مولّد البيانات العشوائية</h1>
+<p>اختار نوع البيانات والعدد، وبعدها اضغط «توليد». البيانات للتجربة والاختبار فقط وليست بيانات أشخاص أو حسابات حقيقية.</p>
+<div class="controls">
+  <div><label for="kind">نوع البيانات</label>
+    <select id="kind">
+      <option value="name">أسماء ثنائية</option>
+      <option value="username">أسماء مستخدمين</option>
+      <option value="email">إيميلات تجريبية</option>
+      <option value="code">أكواد من 6 أرقام</option>
+      <option value="phone">أرقام جوال سعودية (تبدأ بـ 5 وبدون فواصل)</option>
+      <option value="chassis">أرقام هياكل سيارات تجريبية</option>
+    </select>
+  </div>
+  <div><label for="count">العدد</label><input id="count" type="number" min="1" max="500" value="10"></div>
+</div>
+<div class="actions">
+  <button id="generate">توليد البيانات</button>
+  <button class="secondary" id="copy">نسخ النتائج</button>
+  <button class="secondary" id="clear">مسح</button>
+</div>
+<div id="status" aria-live="polite"></div>
+<textarea id="output" placeholder="النتائج هتظهر هنا..." readonly></textarea>
+<div class="note">تنبيه: أرقام VIN المولّدة عشوائية بطول 17 خانة وبصيغة الأحرف والأرقام المستخدمة في VIN، لكنها غير متحقَّق من تخصيصها أو صلاحيتها لدى جهة تصنيع. أرقام الجوال عشوائية وقد تطابق رقمًا مخصصًا لشخص؛ لا تستخدمها للتواصل.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const first=["عمر","أحمد","محمد","علي","يوسف","محمود","كريم","آدم","سيف","زياد","نور","مروان","ياسين","خالد","إبراهيم"];
+const last=["حسن","محمود","علي","إبراهيم","سعيد","مصطفى","عبدالله","منصور","فؤاد","سامي","عادل","حسين","كمال","رشاد"];
+const words=["blue","falcon","river","pixel","moon","cedar","nova","cloud","amber","orbit","maple","echo"];
+const rand=(n)=>Math.floor(Math.random()*n);
+function make(kind){
+ if(kind==="name") return pick(first)+" "+pick(last);
+ if(kind==="username") return pick(words)+String(100+rand(9900));
+ if(kind==="email") return pick(words)+"."+pick(words)+String(10+rand(990))+"@example.com";
+ if(kind==="code") return String(rand(1000000)).padStart(6,"0");
+ if(kind==="phone") return "5"+String(rand(100000000)).padStart(8,"0");
+ if(kind==="chassis") { const chars="ABCDEFGHJKLMNPRSTUVWXYZ0123456789"; return Array.from({length:17},()=>chars[rand(chars.length)]).join(""); }
+}
+$("generate").addEventListener("click",()=>{
+ const count=Math.max(1,Math.min(500,Number($("count").value)||1));
+ $("output").value=Array.from({length:count},()=>make($("kind").value)).join("\n");
+ $("status").textContent="تم توليد "+count+" نتيجة.";
+});
+$("copy").addEventListener("click",async()=>{
+ const value=$("output").value;
+ if(!value){$("status").textContent="ولّد بيانات الأول.";return;}
+ try{await navigator.clipboard.writeText(value);$("status").textContent="تم نسخ النتائج.";}
+ catch(e){$("output").select();$("status").textContent="حدد النتائج وانسخها يدويًا.";}
+});
+$("clear").addEventListener("click",()=>{$("output").value="";$("status").textContent="تم مسح النتائج.";});
+</script>
+</body>
+</html>
